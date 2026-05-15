@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Retro Fantasy RPG</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0b10;
+      --paper: #1f1b17;
+      --panel: rgba(27, 24, 23, 0.96);
+      --text: #f3e9d3;
+      --accent: #a2762b;
+      --accent-strong: #e1c060;
+      --shadow: rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #26202a 0%, #0b0810 55%, #030105 100%);
+      color: var(--text);
+    }
+
+    body {
+      overflow: hidden;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .paper-wrap {
+      position: relative;
+      width: min(100%, 460px);
+      aspect-ratio: 0.75;
+      background: linear-gradient(180deg, rgba(250,237,214,0.95), rgba(213,194,156,0.95));
+      border: 3px solid rgba(255,255,255,0.12);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      border-radius: 24px;
+    }
+
+    .paper {
+      position: absolute;
+      inset: 0;
+      padding: 32px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      opacity: 0;
+      animation: fadeIn 1.8s ease forwards;
+    }
+
+    .logo {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #382114;
+      text-shadow: 0 0 14px rgba(255, 235, 180, 0.35);
+    }
+
+    .subtitle {
+      margin-top: 16px;
+      font-size: 1rem;
+      color: #4b3b2c;
+    }
+
+    .tap {
+      margin-top: 44px;
+      padding: 14px 24px;
+      border: 1px solid rgba(59, 40, 18, 0.8);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      background: rgba(30, 18, 9, 0.8);
+      color: #f0e5c8;
+      letter-spacing: 0.08em;
+      animation: pulse 1.4s ease infinite;
+      cursor: pointer;
+    }
+
+    .ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle at 70% 20%, rgba(255, 240, 190, 0.12), transparent 18%),
+        radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1), transparent 15%),
+        linear-gradient(180deg, transparent 20%, rgba(0,0,0,0.12) 80%);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      background: rgba(2, 1, 4, 0.82);
+      backdrop-filter: blur(8px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .paper-panel {
+      width: min(100%, 560px);
+      max-width: 100%;
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      box-shadow: 0 20px 80px var(--shadow);
+    }
+
+    .wide-panel {
+      max-width: 900px;
+    }
+
+    .auth-header, .panel-title, .menu-title {
+      font-size: 1.6rem;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: rgba(162, 118, 43, 0.22);
+      border-color: rgba(162, 118, 43, 0.8);
+    }
+
+    .auth-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .auth-form label {
+      font-size: 0.9rem;
+      color: #d6c9b4;
+    }
+
+    .auth-form input,
+    .option-group select,
+    .market-form input,
+    .chat-row input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      background: rgba(12, 11, 16, 0.85);
+      color: var(--text);
+    }
+
+    .primary-btn,
+    .secondary-btn,
+    .danger,
+    .menu-btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #a9782b, #e1c060);
+      color: #09060a;
+    }
+
+    .secondary-btn {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .danger {
+      background: linear-gradient(135deg, #7a1c1c, #b33636);
+      color: #fff;
+    }
+
+    .menu-buttons {
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      text-align: left;
+    }
+
+    .profile-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      color: #c9b28c;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .slot-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .slot-card h3 {
+      margin: 0 0 10px;
+    }
+
+    .slot-card button {
+      width: 100%;
+    }
+
+    .creation-panels {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+    }
+
+    .character-preview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 240px;
+      aspect-ratio: 1/1.2;
+      position: relative;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #222 0%, #190f12 100%);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.4);
+    }
+
+    .parts {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 8px 8px rgba(0,0,0,0.25));
+    }
+
+    .head {
+      top: 18%;
+      width: 120px;
+      height: 110px;
+      border-radius: 50% 50% 44% 44%;
+      background: #d4a17a;
+    }
+
+    .body {
+      top: 40%;
+      width: 130px;
+      height: 140px;
+      border-radius: 30px;
+      background: #3f3b31;
+    }
+
+    .arms {
+      top: 44%;
+      width: 170px;
+      height: 28px;
+      border-radius: 20px;
+      background: #3f3b31;
+    }
+
+    .legs {
+      top: 72%;
+      width: 110px;
+      height: 100px;
+      border-radius: 26px;
+      background: #332c25;
+    }
+
+    .cloak {
+      top: 38%;
+      width: 140px;
+      height: 160px;
+      border-radius: 28px;
+      background: rgba(163, 33, 33, 0.95);
+      opacity: 0.9;
+    }
+
+    .option-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .battle-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .battle-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .battle-title {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #e0c78f;
+    }
+
+    .battle-log {
+      min-height: 180px;
+      background: rgba(0,0,0,0.34);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+      overflow-y: auto;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    .battle-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .panel-description {
+      margin-bottom: 18px;
+      color: #c7b28c;
+      line-height: 1.5;
+    }
+
+    .market-list,
+    .chat-feed {
+      display: grid;
+      gap: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 18px;
+    }
+
+    .market-card,
+    .shop-card,
+    .chat-message {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .market-card strong,
+    .shop-card strong,
+    .chat-message strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #f0e5c8;
+    }
+
+    .chat-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .chat-row input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(12, 11, 16, 0.86);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      color: var(--text);
+    }
+
+    .market-form {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: rgba(21, 17, 11, 0.95);
+      color: #f9f1d2;
+      padding: 12px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      z-index: 20;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @media (max-width: 700px) {
+      .creation-panels {
+        grid-template-columns: 1fr;
+      }
+      .battle-info {
+        grid-template-columns: 1fr;
+      }
+      .chat-row,
+      .market-form {
+        grid-template-columns: 1fr;
+      }
+      .slot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash-screen" class="scene dark">
+    <div class="paper-wrap">
+      <div class="paper">
+        <div class="logo">Retro Fantasy</div>
+        <div class="subtitle">Medieval Dark Fantasy RPG</div>
+        <div class="tap">Tap to Begin</div>
+      </div>
+      <div class="ambient"></div>
+    </div>
+  </div>
+
+  <div id="auth-panel" class="overlay hidden">
+    <div class="auth-card paper-panel">
+      <div class="auth-header">เข้าสู่ระบบ / สมัครสมาชิก</div>
+      <div class="tabs">
+        <button id="tab-login" class="tab active">Login</button>
+        <button id="tab-register" class="tab">Register</button>
+      </div>
+      <form id="login-form" class="auth-form">
+        <label>Username</label>
+        <input type="text" id="login-username" autocomplete="username" />
+        <label>Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" />
+        <button type="submit" class="primary-btn">Login</button>
+      </form>
+      <form id="register-form" class="auth-form hidden">
+        <label>Username</label>
+        <input type="text" id="register-username" autocomplete="username" />
+        <label>Password</label>
+        <input type="password" id="register-password" autocomplete="new-password" />
+        <button type="submit" class="primary-btn">Register</button>
+      </form>
+      <div class="auth-note">บัญชีจะถูกบันทึกในเครื่องของคุณและเล่นต่อได้</div>
+    </div>
+  </div>
+
+  <div id="main-menu" class="overlay hidden">
+    <div class="menu-panel paper-panel">
+      <div class="menu-title">Main Menu</div>
+      <div class="profile-bar">
+        <span id="player-name">ผู้เล่น</span>
+        <span id="player-credits">0 เครดิต</span>
+      </div>
+      <div class="menu-buttons">
+        <button class="menu-btn" data-action="continue">Continue</button>
+        <button class="menu-btn" data-action="new-game">New Game</button>
+        <button class="menu-btn" data-action="community">Community</button>
+        <button class="menu-btn" data-action="marketplace">Marketplace</button>
+        <button class="menu-btn" data-action="shop">Shop</button>
+        <button class="menu-btn" data-action="settings">Settings</button>
+        <button class="menu-btn danger" data-action="logout">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="slot-panel" class="overlay hidden">
+    <div class="panel paper-panel">
+      <div class="panel-title">Character Slots</div>
+      <div class="slot-grid" id="slot-grid"></div>
+      <button id="back-to-menu" class="secondary-btn">Back</button>
+    </div>
+  </div>
+
+  <div id="character-creation" class="overlay hidden">
+    <div class="panel paper-panel wide-panel">
+      <div class="panel-title">Create Character</div>
+      <div class="character-preview">
+        <div class="avatar" id="avatar-preview">
+          <div class="parts head" id="preview-head"></div>
+          <div class="parts body" id="preview-body"></div>
+          <div class="parts arms" id="preview-arms"></div>
+          <div class="parts legs" id="preview-legs"></div>
+          <div class="parts cloak" id="preview-cloak"></div>
+        </div>
+      </div>
+      <div class="creation-panels">
+        <div class="option-group">
+          <label>Gender</label>
+          <select id="opt-gender">
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Skin</label>
+          <select id="opt-skin">
+            <option value="#d4a17a">Light</option>
+            <option value="#b07853">Tan</option>
+            <option value="#7d5134">Bronze</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Hair</label>
+          <select id="opt-hair">
+            <option value="short">Short</option>
+            <option value="long">Long</option>
+            <option value="braid">Braid</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Hair Color</label>
+          <select id="opt-hair-color">
+            <option value="#3b170d">Black</option>
+            <option value="#6f3e1c">Brown</option>
+            <option value="#f3d57f">Blonde</option>
+            <option value="#7b2b69">Purple</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Armor</label>
+          <select id="opt-armor">
+            <option value="cloth">Cloth</option>
+            <option value="leather">Leather</option>
+            <option value="plate">Plate</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Cloak</label>
+          <select id="opt-cloak">
+            <option value="none">None</option>
+            <option value="#2b2f3b">Black</option>
+            <option value="#7a2b2b">Crimson</option>
+            <option value="#28584c">Emerald</option>
+          </select>
+        </div>
+        <button id="create-character" class="primary-btn">Save Character</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="battle-screen" class="overlay hidden">
+    <div class="panel paper-panel wide-panel">
+      <div class="panel-title">Battle Arena</div>
+      <div class="battle-info">
+        <div class="battle-card">
+          <div class="battle-title">Hero</div>
+          <div id="hero-stats"></div>
+        </div>
+        <div class="battle-card">
+          <div class="battle-title">Enemy</div>
+          <div id="enemy-stats"></div>
+        </div>
+      </div>
+      <div class="battle-log" id="battle-log"></div>
+      <div class="battle-actions">
+        <button id="attack-btn" class="primary-btn">Attack</button>
+        <button id="skill-btn" class="secondary-btn">Skill</button>
+        <button id="run-btn" class="danger">Run</button>
+      </div>
+      <button id="battle-back" class="secondary-btn">Exit Battle</button>
+    </div>
+  </div>
+
+  <div id="marketplace-panel" class="overlay hidden">
+    <div class="panel paper-panel wide-panel">
+      <div class="panel-title">Marketplace</div>
+      <div class="panel-description">ซื้อขายไอเทมระหว่างผู้เล่นเพื่อขยาย Build และหาเครดิตเพิ่ม</div>
+      <div id="marketplace-list" class="market-list"></div>
+      <div class="market-form">
+        <h4>List an item for sale</h4>
+        <div class="option-group">
+          <label>Item Name</label>
+          <input id="market-item-name" placeholder="Flame Blade" />
+        </div>
+        <div class="option-group">
+          <label>Type</label>
+          <input id="market-item-type" placeholder="Weapon / Armor / Artifact" />
+        </div>
+        <div class="option-group">
+          <label>Rarity</label>
+          <select id="market-item-rarity">
+            <option>Common</option>
+            <option>Rare</option>
+            <option>Epic</option>
+            <option>Legendary</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Price</label>
+          <input id="market-item-price" type="number" min="10" value="120" />
+        </div>
+        <button id="list-item-btn" class="primary-btn">List Item</button>
+      </div>
+      <button id="market-back" class="secondary-btn">Back</button>
+    </div>
+  </div>
+
+  <div id="community-panel" class="overlay hidden">
+    <div class="panel paper-panel wide-panel">
+      <div class="panel-title">Community Hub</div>
+      <div id="community-feed" class="chat-feed"></div>
+      <div class="chat-row">
+        <input id="community-input" placeholder="ส่งข้อความถึงผู้เล่นอื่น..." />
+        <button id="community-send" class="primary-btn">Send</button>
+      </div>
+      <button id="community-back" class="secondary-btn">Back</button>
+    </div>
+  </div>
+
+  <div id="shop-panel" class="overlay hidden">
+    <div class="panel paper-panel wide-panel">
+      <div class="panel-title">Shop</div>
+      <div class="panel-description">ซื้อไอเทมในโลก Medieval Dark Fantasy เพื่อเตรียมตัวสู้ศัตรู</div>
+      <div id="shop-list" class="market-list"></div>
+      <button id="shop-back" class="secondary-btn">Back</button>
+    </div>
+  </div>
+
+  <div id="settings-panel" class="overlay hidden">
+    <div class="panel paper-panel">
+      <div class="panel-title">Settings</div>
+      <div class="option-group">
+        <label>Audio</label>
+        <select id="setting-audio">
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <label>Theme</label>
+        <select id="setting-theme">
+          <option value="dark">Dark</option>
+          <option value="retro">Retro</option>
+        </select>
+      </div>
+      <button id="settings-back" class="secondary-btn">Back</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      account: null,
+      activeSlot: null,
+      slots: [null, null, null],
+      hero: null,
+      enemy: null,
+      marketplace: [],
+      shop: [],
+      communityMessages: []
+    };
+
+    const elements = {
+      splash: document.getElementById('splash-screen'),
+      authPanel: document.getElementById('auth-panel'),
+      mainMenu: document.getElementById('main-menu'),
+      slotPanel: document.getElementById('slot-panel'),
+      charCreate: document.getElementById('character-creation'),
+      battleScreen: document.getElementById('battle-screen'),
+      marketplacePanel: document.getElementById('marketplace-panel'),
+      communityPanel: document.getElementById('community-panel'),
+      shopPanel: document.getElementById('shop-panel'),
+      settingsPanel: document.getElementById('settings-panel'),
+      loginForm: document.getElementById('login-form'),
+      registerForm: document.getElementById('register-form'),
+      loginTab: document.getElementById('tab-login'),
+      registerTab: document.getElementById('tab-register'),
+      playerName: document.getElementById('player-name'),
+      playerCredits: document.getElementById('player-credits'),
+      slotGrid: document.getElementById('slot-grid'),
+      backToMenu: document.getElementById('back-to-menu'),
+      createCharacter: document.getElementById('create-character'),
+      battleLog: document.getElementById('battle-log'),
+      heroStats: document.getElementById('hero-stats'),
+      enemyStats: document.getElementById('enemy-stats'),
+      attackBtn: document.getElementById('attack-btn'),
+      skillBtn: document.getElementById('skill-btn'),
+      runBtn: document.getElementById('run-btn'),
+      battleBack: document.getElementById('battle-back'),
+      marketItemName: document.getElementById('market-item-name'),
+      marketItemType: document.getElementById('market-item-type'),
+      marketItemRarity: document.getElementById('market-item-rarity'),
+      marketItemPrice: document.getElementById('market-item-price'),
+      listItemBtn: document.getElementById('list-item-btn'),
+      marketBack: document.getElementById('market-back'),
+      communityFeed: document.getElementById('community-feed'),
+      communityInput: document.getElementById('community-input'),
+      communitySend: document.getElementById('community-send'),
+      communityBack: document.getElementById('community-back'),
+      shopBack: document.getElementById('shop-back'),
+      settingsBack: document.getElementById('settings-back'),
+      settingAudio: document.getElementById('setting-audio'),
+      settingTheme: document.getElementById('setting-theme'),
+      avatar: {
+        head: document.getElementById('preview-head'),
+        body: document.getElementById('preview-body'),
+        arms: document.getElementById('preview-arms'),
+        legs: document.getElementById('preview-legs'),
+        cloak: document.getElementById('preview-cloak')
+      },
+      options: {
+        gender: document.getElementById('opt-gender'),
+        skin: document.getElementById('opt-skin'),
+        hair: document.getElementById('opt-hair'),
+        hairColor: document.getElementById('opt-hair-color'),
+        armor: document.getElementById('opt-armor'),
+        cloak: document.getElementById('opt-cloak')
+      }
+    };
+
+    const authButtons = document.querySelectorAll('.menu-btn');
+    const menuAction = (action) => {
+      if (action === 'new-game') return openSlotPanel();
+      if (action === 'continue') return openSlotPanel();
+      if (action === 'community') return openCommunity();
+      if (action === 'marketplace') return openMarketplace();
+      if (action === 'shop') return openShop();
+      if (action === 'settings') return openSettings();
+      if (action === 'logout') return logOut();
+    };
+
+    function showToast(message) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function getStorageData() {
+      return JSON.parse(localStorage.getItem('retroFantasyRPG')) || { accounts: [], marketplace: [], messages: [], shop: [] };
+    }
+
+    function saveStorageData(data) {
+      localStorage.setItem('retroFantasyRPG', JSON.stringify(data));
+    }
+
+    function initStorage() {
+      const data = getStorageData();
+      if (!data.shop || !data.shop.length) {
+        data.shop = [
+          { id: 'hp-potion', name: 'Health Potion', description: 'ฟื้น HP เล็กน้อย', price: 80 },
+          { id: 'mp-elixir', name: 'Ether Elixir', description: 'ฟื้น MP ในการใช้สกิล', price: 120 },
+          { id: 'flame-blade', name: 'Flame Blade', description: 'เพิ่มพลังโจมตีพิเศษ', price: 320 },
+          { id: 'shadow-veil', name: 'Shadow Veil', description: 'เพิ่มการหลบหลีกเล็กน้อย', price: 260 }
+        ];
+      }
+      if (!data.marketplace || !data.marketplace.length) {
+        data.marketplace = [
+          { id: 'market1', item: { name: 'Iron Dagger', type: 'Weapon', rarity: 'Common' }, price: 90, sellerName: 'Archer' },
+          { id: 'market2', item: { name: 'Ancient Talisman', type: 'Artifact', rarity: 'Rare' }, price: 220, sellerName: 'Mystic' }
+        ];
+      }
+      if (!data.messages) {
+        data.messages = [
+          { username: 'GM', text: 'Welcome to the Dark Realm!' }
+        ];
+      }
+      saveStorageData(data);
+    }
+
+    function startApp() {
+      initStorage();
+      elements.splash.addEventListener('click', () => showScreen(elements.authPanel));
+      elements.loginTab.addEventListener('click', () => switchAuthTab('login'));
+      elements.registerTab.addEventListener('click', () => switchAuthTab('register'));
+      elements.loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        auth('login');
+      });
+      elements.registerForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        auth('register');
+      });
+      elements.backToMenu.addEventListener('click', () => showMainMenu());
+      elements.createCharacter.addEventListener('click', saveCharacterSlot);
+      elements.attackBtn.addEventListener('click', () => playerAction('attack'));
+      elements.skillBtn.addEventListener('click', () => playerAction('skill'));
+      elements.runBtn.addEventListener('click', () => playerAction('run'));
+      elements.battleBack.addEventListener('click', () => showMainMenu());
+      authButtons.forEach((btn) => btn.addEventListener('click', () => menuAction(btn.dataset.action)));
+      elements.listItemBtn.addEventListener('click', listMarketItem);
+      elements.marketBack.addEventListener('click', () => showMainMenu());
+      elements.communitySend.addEventListener('click', sendCommunityMessage);
+      elements.communityBack.addEventListener('click', () => showMainMenu());
+      elements.shopBack.addEventListener('click', () => showMainMenu());
+      elements.settingsBack.addEventListener('click', () => showMainMenu());
+      Object.values(elements.options).forEach((input) => input.addEventListener('change', updateAvatarPreview));
+      updateAvatarPreview();
+    }
+
+    function switchAuthTab(tab) {
+      const loginForm = elements.loginForm;
+      const registerForm = elements.registerForm;
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        elements.loginTab.classList.add('active');
+        elements.registerTab.classList.remove('active');
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        elements.loginTab.classList.remove('active');
+        elements.registerTab.classList.add('active');
+      }
+    }
+
+    function auth(mode) {
+      const username = document.getElementById(`${mode}-username`).value.trim();
+      const password = document.getElementById(`${mode}-password`).value;
+      if (!username || !password) return showToast('กรุณากรอกข้อมูลให้ครบ');
+      const data = getStorageData();
+      const account = data.accounts.find((user) => user.username === username);
+      if (mode === 'register') {
+        if (account) return showToast('ชื่อผู้ใช้นี้มีอยู่แล้ว');
+        const newAccount = {
+          accountId: Date.now().toString(36) + Math.random().toString(36).slice(2),
+          username,
+          password,
+          credits: 280,
+          slots: [null, null, null]
+        };
+        data.accounts.push(newAccount);
+        saveStorageData(data);
+        state.account = newAccount;
+      } else {
+        if (!account || account.password !== password) return showToast('ข้อมูลไม่ถูกต้อง');
+        state.account = account;
+      }
+      state.slots = state.account.slots || [null, null, null];
+      updateProfileBar();
+      showMainMenu();
+    }
+
+    function logOut() {
+      state.account = null;
+      state.activeSlot = null;
+      state.hero = null;
+      state.enemy = null;
+      showScreen(elements.authPanel);
+      switchAuthTab('login');
+    }
+
+    function showScreen(screen) {
+      const allScreens = [
+        elements.splash,
+        elements.authPanel,
+        elements.mainMenu,
+        elements.slotPanel,
+        elements.charCreate,
+        elements.battleScreen,
+        elements.marketplacePanel,
+        elements.communityPanel,
+        elements.shopPanel,
+        elements.settingsPanel
+      ];
+      allScreens.forEach((el) => el.classList.add('hidden'));
+      if (screen) screen.classList.remove('hidden');
+    }
+
+    function showMainMenu() {
+      showScreen(elements.mainMenu);
+    }
+
+    function updateProfileBar() {
+      elements.playerName.textContent = state.account?.username || 'ผู้เล่น';
+      elements.playerCredits.textContent = `${state.account?.credits || 0} เครดิต`;
+    }
+
+    function saveSlotToServer(slotId, slotData) {
+      if (!state.account) return;
+      const data = getStorageData();
+      const account = data.accounts.find((user) => user.accountId === state.account.accountId);
+      if (!account) return;
+      account.slots[slotId] = slotData;
+      saveStorageData(data);
+      state.account = account;
+      state.slots = account.slots;
+      updateProfileBar();
+    }
+
+    function openSlotPanel() {
+      showScreen(elements.slotPanel);
+      renderSlotCards();
+    }
+
+    function renderSlotCards() {
+      elements.slotGrid.innerHTML = '';
+      state.slots.forEach((slot, index) => {
+        const card = document.createElement('div');
+        card.className = 'slot-card';
+        card.innerHTML = `<h3>Slot ${index + 1}</h3>
+          <p>${slot ? slot.name : 'Empty slot'}</p>
+          <p>${slot ? \`Level \${slot.level}\` : 'Start a new hero'}</p>
+          <button class="secondary-btn">${slot ? 'Continue' : 'Create'}</button>`;
+        card.querySelector('button').addEventListener('click', () => loadSlot(index));
+        elements.slotGrid.appendChild(card);
+      });
+    }
+
+    function loadSlot(index) {
+      state.activeSlot = index;
+      state.hero = state.slots[index];
+      if (state.hero) {
+        showBattleScreen();
+      } else {
+        openCreateCharacter();
+      }
+    }
+
+    function openCreateCharacter() {
+      showScreen(elements.charCreate);
+      updateAvatarPreview();
+    }
+
+    function updateAvatarPreview() {
+      const skin = elements.options.skin.value;
+      const armor = elements.options.armor.value;
+      const cloak = elements.options.cloak.value;
+      elements.avatar.head.style.background = skin;
+      elements.avatar.body.style.background = armor === 'plate' ? '#5a5a5a' : armor === 'leather' ? '#5c4033' : '#674a34';
+      elements.avatar.arms.style.background = elements.avatar.body.style.background;
+      elements.avatar.legs.style.background = armor === 'plate' ? '#3d3c3b' : '#362e26';
+      elements.avatar.cloak.style.background = cloak === 'none' ? 'transparent' : cloak;
+    }
+
+    function createHeroTemplate(name) {
+      return {
+        name,
+        level: 1,
+        exp: 0,
+        expToNext: 100,
+        credits: 150,
+        build: {
+          gender: elements.options.gender.value,
+          skin: elements.options.skin.value,
+          hair: elements.options.hair.value,
+          hairColor: elements.options.hairColor.value,
+          armor: elements.options.armor.value,
+          cloak: elements.options.cloak.value,
+          weapon: 'Short Sword'
+        },
+        stats: { STR: 5, INT: 4, DEF: 4, AGI: 5, CRT: 3 },
+        hpMax: 120,
+        mpMax: 40,
+        hp: 120,
+        mp: 40,
+        inventory: [
+          { id: 'potion-small', name: 'Minor Health Potion', type: 'Consumable', amount: 2 },
+          { id: 'ether-fragment', name: 'Ether Fragment', type: 'Consumable', amount: 1 }
+        ],
+        mastery: { sword: 1, bow: 1, staff: 1, dagger: 1, spear: 1, shield: 1 },
+        skills: [
+          { id: 'ember-strike', name: 'Ember Strike', cost: 10, type: 'magic', formula: 'INT' },
+          { id: 'steady-blow', name: 'Steady Blow', cost: 6, type: 'physical', formula: 'STR' }
+        ]
+      };
+    }
+
+    function saveCharacterSlot() {
+      const name = prompt('ตั้งชื่อตัวละครของคุณ');
+      if (!name) return showToast('ต้องตั้งชื่อก่อนเริ่มเกม');
+      const slot = createHeroTemplate(name);
+      state.slots[state.activeSlot] = slot;
+      state.hero = slot;
+      saveSlotToServer(state.activeSlot, slot);
+      showBattleScreen();
+    }
+
+    function showBattleScreen() {
+      showScreen(elements.battleScreen);
+      if (!state.hero) state.hero = state.slots[state.activeSlot];
+      generateEncounter();
+    }
+
+    function distributeEnemyStats(level) {
+      const points = level * 3;
+      const stats = { STR: 1, INT: 1, DEF: 1, AGI: 1, CRT: 1 };
+      let left = points - 5;
+      const keys = Object.keys(stats);
+      while (left > 0) {
+        const key = keys[Math.floor(Math.random() * keys.length)];
+        stats[key] += 1;
+        left -= 1;
+      }
+      return stats;
+    }
+
+    function generateEncounter() {
+      const heroLevel = state.hero?.level || 1;
+      const enemyTypes = [
+        { name: 'Goblin', traits: ['Swift', 'Toxic'] },
+        { name: 'Slime', traits: ['Armored', 'Toxic'] },
+        { name: 'Skeleton', traits: ['Armored', 'Swift'] },
+        { name: 'Imp', traits: ['Swift', 'Nimble'] }
+      ];
+      const type = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
+      const enemyLevel = Math.max(1, heroLevel + Math.floor(Math.random() * 3) - 1);
+      const stats = distributeEnemyStats(enemyLevel);
+      state.enemy = {
+        name: type.name,
+        level: enemyLevel,
+        stats,
+        hp: 70 + enemyLevel * 18,
+        mp: 15 + enemyLevel * 5,
+        trait: type.traits[Math.floor(Math.random() * type.traits.length)]
+      };
+      elements.battleLog.innerHTML = '';
+      logBattle(`A ${state.enemy.name} appears! Level ${state.enemy.level}. Trait: ${state.enemy.trait}.`);
+      renderBattleStatus();
+    }
+
+    function renderBattleStatus() {
+      if (!state.hero || !state.enemy) return;
+      elements.heroStats.innerHTML = `
+        <div><strong>${state.hero.name}</strong> (Lv ${state.hero.level})</div>
+        <div>HP: ${state.hero.hp} / ${state.hero.hpMax}</div>
+        <div>MP: ${state.hero.mp} / ${state.hero.mpMax}</div>
+        <div>STR: ${state.hero.stats.STR} INT: ${state.hero.stats.INT}</div>
+        <div>DEF: ${state.hero.stats.DEF} AGI: ${state.hero.stats.AGI} CRT: ${state.hero.stats.CRT}</div>
+        <div>Credits: ${state.hero.credits}</div>
+      `;
+      elements.enemyStats.innerHTML = `
+        <div><strong>${state.enemy.name}</strong> (Lv ${state.enemy.level})</div>
+        <div>HP: ${state.enemy.hp}</div>
+        <div>MP: ${state.enemy.mp}</div>
+        <div>STR: ${state.enemy.stats.STR} DEF: ${state.enemy.stats.DEF}</div>
+        <div>AGI: ${state.enemy.stats.AGI} CRT: ${state.enemy.stats.CRT}</div>
+      `;
+    }
+
+    function logBattle(message) {
+      const entry = document.createElement('div');
+      entry.textContent = message;
+      elements.battleLog.prepend(entry);
+    }
+
+    function playerAction(action) {
+      if (!state.hero || !state.enemy) return;
+      const heroFirst = getTurnOrder();
+      if (!heroFirst) {
+        logBattle('ศัตรูโจมตีก่อน!');
+        enemyAttack();
+        if (state.hero.hp <= 0) return loseBattle();
+      }
+      if (action === 'attack') {
+        const damage = calculateDamage(state.hero.stats.STR, state.enemy.stats.DEF);
+        state.enemy.hp -= damage;
+        logBattle(`คุณโจมตี ${state.enemy.name} และสร้าง ${damage} ความเสียหาย.`);
+      }
+      if (action === 'skill') {
+        if (state.hero.mp < 10) {
+          logBattle('MP ไม่เพียงพอสำหรับสกิล');
+        } else {
+          state.hero.mp -= 10;
+          const damage = calculateDamage(state.hero.stats.INT + 4, state.enemy.stats.DEF) + 8;
+          state.enemy.hp -= damage;
+          logBattle(`ใช้สกิลเวทกับ ${state.enemy.name} ทำ ${damage} ความเสียหาย.`);
+        }
+      }
+      if (action === 'run') {
+        if (Math.random() < 0.5 + state.hero.stats.AGI * 0.01) {
+          logBattle('หนีสำเร็จ! กลับสู่เมนูหลัก');
+          showMainMenu();
+          return;
+        }
+        logBattle('หนีไม่สำเร็จ! ศัตรูโจมตีตอบกลับ');
+      }
+      if (state.enemy.hp <= 0) return winBattle();
+      enemyAttack();
+      if (state.hero.hp <= 0) return loseBattle();
+      renderBattleStatus();
+    }
+
+    function enemyAttack() {
+      const damage = calculateDamage(state.enemy.stats.STR, state.hero.stats.DEF);
+      state.hero.hp -= damage;
+      logBattle(`${state.enemy.name} โจมตีคุณและทำ ${damage} ความเสียหาย.`);
+    }
+
+    function calculateDamage(attack, defense) {
+      const raw = attack * (1 + Math.random() * 0.4);
+      const mitigated = Math.max(raw - defense * 0.65, 4);
+      return Math.round(mitigated);
+    }
+
+    function getTurnOrder() {
+      const heroSpeed = state.hero.stats.AGI + Math.random() * 10;
+      const enemySpeed = state.enemy.stats.AGI + Math.random() * 10;
+      return heroSpeed >= enemySpeed;
+    }
+
+    function winBattle() {
+      const reward = 18 + state.enemy.level * 10;
+      const expGain = 12 + state.enemy.level * 6;
+      state.hero.credits += reward;
+      state.hero.exp += expGain;
+      state.hero.hp = Math.min(state.hero.hp, state.hero.hpMax);
+      state.hero.mp = Math.min(state.hero.mp, state.hero.mpMax);
+      logBattle(`คุณชนะ! ได้รับ ${reward} เครดิต และ ${expGain} EXP.`);
+      checkLevelUp();
+      saveSlotToServer(state.activeSlot, state.hero);
+      showMainMenu();
+    }
+
+    function checkLevelUp() {
+      while (state.hero.exp >= state.hero.expToNext) {
+        state.hero.exp -= state.hero.expToNext;
+        state.hero.level += 1;
+        state.hero.expToNext = Math.round(state.hero.expToNext * 1.35);
+        state.hero.hpMax += 16;
+        state.hero.mpMax += 6;
+        state.hero.hp = state.hero.hpMax;
+        state.hero.mp = state.hero.mpMax;
+        state.hero.stats.STR += 1;
+        state.hero.stats.INT += 1;
+        state.hero.stats.DEF += 1;
+        state.hero.stats.AGI += 1;
+        state.hero.stats.CRT += 1;
+        logBattle(`Level Up! ${state.hero.name} is now Level ${state.hero.level}.`);
+      }
+    }
+
+    function loseBattle() {
+      logBattle('คุณถูกปราบ! ฟื้นฟู HP/MP บางส่วนและกลับสู่เมนูหลัก.');
+      state.hero.hp = Math.min(state.hero.hpMax, 30 + state.hero.level * 10);
+      state.hero.mp = Math.min(state.hero.mpMax, 10 + state.hero.level * 5);
+      saveSlotToServer(state.activeSlot, state.hero);
+      showMainMenu();
+    }
+
+    function openMarketplace() {
+      showScreen(elements.marketplacePanel);
+      loadMarketplace();
+    }
+
+    function loadMarketplace() {
+      const data = getStorageData();
+      state.marketplace = data.marketplace;
+      renderMarketplace();
+    }
+
+    function renderMarketplace() {
+      const container = document.getElementById('marketplace-list');
+      container.innerHTML = '';
+      if (!state.marketplace.length) {
+        container.innerHTML = '<div class="market-card">No marketplace listings found.</div>';
+        return;
+      }
+      state.marketplace.forEach((listing) => {
+        const card = document.createElement('div');
+        card.className = 'market-card';
+        card.innerHTML = `
+          <strong>${listing.item.name}</strong>
+          <div>Type: ${listing.item.type}</div>
+          <div>Rarity: ${listing.item.rarity}</div>
+          <div>Price: ${listing.price} เครดิต</div>
+          <div>Seller: ${listing.sellerName}</div>
+          <button class="secondary-btn">Buy</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => buyListing(listing.id));
+        container.appendChild(card);
+      });
+    }
+
+    function buyListing(listingId) {
+      if (state.activeSlot === null) return showToast('เลือกตัวละครก่อนซื้อของ');
+      const data = getStorageData();
+      const listing = data.marketplace.find((entry) => entry.id === listingId);
+      if (!listing) return showToast('ไม่พบไอเทม');
+      if (state.hero.credits < listing.price) return showToast('เครดิตไม่พอ');
+      state.hero.credits -= listing.price;
+      state.hero.inventory.push({
+        id: `bought-${Date.now()}`,
+        name: listing.item.name,
+        type: listing.item.type,
+        amount: 1
+      });
+      data.marketplace = data.marketplace.filter((entry) => entry.id !== listingId);
+      saveStorageData(data);
+      saveSlotToServer(state.activeSlot, state.hero);
+      showToast('ซื้อสำเร็จ');
+      loadMarketplace();
+    }
+
+    function listMarketItem() {
+      if (state.activeSlot === null) return showToast('ต้องเลือกตัวละครก่อนลงขาย');
+      const name = elements.marketItemName.value.trim();
+      const type = elements.marketItemType.value.trim();
+      const rarity = elements.marketItemRarity.value;
+      const price = Number(elements.marketItemPrice.value);
+      if (!name || !type || !price) return showToast('กรอกข้อมูลไอเทมให้ครบ');
+      const data = getStorageData();
+      const listing = {
+        id: `markt-${Date.now()}`,
+        item: { name, type, rarity },
+        price,
+        sellerName: state.account.username
+      };
+      data.marketplace.push(listing);
+      saveStorageData(data);
+      elements.marketItemName.value = '';
+      elements.marketItemType.value = '';
+      elements.marketItemPrice.value = '120';
+      showToast('ลงขายสำเร็จ');
+      loadMarketplace();
+    }
+
+    function openCommunity() {
+      showScreen(elements.communityPanel);
+      loadCommunity();
+    }
+
+    function loadCommunity() {
+      const data = getStorageData();
+      state.communityMessages = data.messages;
+      renderCommunity();
+    }
+
+    function renderCommunity() {
+      elements.communityFeed.innerHTML = '';
+      state.communityMessages.forEach((message) => {
+        const entry = document.createElement('div');
+        entry.className = 'chat-message';
+        entry.innerHTML = `<strong>${message.username}</strong><div>${message.text}</div>`;
+        elements.communityFeed.appendChild(entry);
+      });
+      elements.communityFeed.scrollTop = elements.communityFeed.scrollHeight;
+    }
+
+    function sendCommunityMessage() {
+      const text = elements.communityInput.value.trim();
+      if (!text) return;
+      const data = getStorageData();
+      data.messages.push({ username: state.account.username, text });
+      saveStorageData(data);
+      elements.communityInput.value = '';
+      loadCommunity();
+    }
+
+    function openShop() {
+      showScreen(elements.shopPanel);
+      loadShop();
+    }
+
+    function loadShop() {
+      const data = getStorageData();
+      state.shop = data.shop;
+      renderShop();
+    }
+
+    function renderShop() {
+      const container = document.getElementById('shop-list');
+      container.innerHTML = '';
+      state.shop.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+        card.innerHTML = `
+          <strong>${item.name}</strong>
+          <div>${item.description}</div>
+          <div>Price: ${item.price} เครดิต</div>
+          <button class="secondary-btn">Buy</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => buyShopItem(item.id));
+        container.appendChild(card);
+      });
+    }
+
+    function buyShopItem(itemId) {
+      if (state.activeSlot === null) return showToast('เลือกตัวละครก่อนซื้อของ');
+      const data = getStorageData();
+      const item = data.shop.find((entry) => entry.id === itemId);
+      if (!item) return showToast('ไม่พบไอเทม');
+      if (state.hero.credits < item.price) return showToast('เครดิตไม่พอ');
+      state.hero.credits -= item.price;
+      state.hero.inventory.push({ id: item.id, name: item.name, type: 'Shop', amount: 1 });
+      saveSlotToServer(state.activeSlot, state.hero);
+      showToast('ซื้อสำเร็จ');
+      updateProfileBar();
+    }
+
+    function openSettings() {
+      showScreen(elements.settingsPanel);
+    }
+
+    startApp();
+  </script>
+</body>
+  </html>
